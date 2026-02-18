@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Новый товар{% endblock %}
+
+{% block style %}
+<style>
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'product_list' %}">Варнуться к списку товаров</a>
+
+<h1>Новый товар</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+    {{ form.as_p }}
+    <button type="submit">Добавить товар</button>
+</form>
+{% endblock %}

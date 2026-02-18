@@ -1,0 +1,72 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Авторизация{% endblock %}
+
+{% block style %}
+<style>
+    form {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+        margin-bottom: 10px;
+    }
+
+    .error {
+        color: red;
+    }
+
+    input {
+        width: 100%;
+    }
+
+    .container {
+        display: flex;
+        justify-content: center;
+    }
+
+    .logo {
+        width: 400px;
+        height: 400px;
+        object-fit: contain;
+        padding: 40px;
+        border: 1px solid #000000;
+    }
+
+    .auth {
+        width: 399px;
+        height: 400px;
+        border: 1px solid #000000;
+        border-left: none;
+        padding: 0px 40px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container">
+    <img class="logo" src="{% static 'icon.png' %}" alt="Логотип">
+    <div class="auth">
+        <h1>Авторизация</h1>
+        <form method="post">
+            {% csrf_token %}
+            <div>
+                <label for="login">Логин:</label><br/>
+                <input id="login" name="login" type="text" {% if login %}value="{{ login }}" {% endif %}>
+            </div>
+            <div>
+                <label for="password">Пароль:</label><br/>
+                <input id="password" name="password" type="password" {% if password %}value="{{ password }}" {% endif %}>
+            </div>
+            {% if error %}
+            <span class="error">{{ error }}</span>
+            {% endif %}
+            <button type="submit">Войти</button>
+        </form>
+        <a href="{% url 'product_list' %}">Войти в качестве гостя</a>
+    </div>
+</div>
+{% endblock %}

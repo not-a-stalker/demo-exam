@@ -1,0 +1,37 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Изменить товар{% endblock %}
+
+{% block style %}
+<style>
+</style>
+{% endblock %}
+
+{% block content %}
+<a href="{% url 'product_list' %}">Варнуться к списку товаров</a>
+
+<h1>Изменить товар</h1>
+
+<form method="post" enctype="multipart/form-data">
+    {% csrf_token %}
+
+
+    {{ form.as_p }}
+    <button type="submit">Обновить информацию</button>
+</form>
+
+<form method="post" action="{% url 'product_delete' product.id %}"">
+    {% csrf_token %}
+    <button type="submit" onclick="return confirm('Удалить товар?')">Удалить товар</button>
+</form>
+
+
+<script>
+    {% if messages %}
+    {% for m in messages %}
+        alert('{{ m }}')
+    {% endfor %}
+    {% endif %}
+</script>
+{% endblock %}

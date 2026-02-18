@@ -1,0 +1,134 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Список товаров{% endblock %}
+
+{% block style %}
+<style>
+    .container {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .product-add-btn{
+        margin-bottom: 40px;
+    }
+
+    .product-card {
+        width: 100%;
+        display: flex;
+        border: 1px solid #000000;
+        padding: 10px;
+        gap: 10px;
+    }
+
+    .product-img {
+        width: 300px;
+        height: 200px;
+        object-fit: contain;
+    }
+
+    .product-info {
+        flex-grow: 1;
+        border: 1px solid #000000;
+        padding: 10px;
+    }
+
+    .product-discount {
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-width: 140px;
+        padding: 10px;
+        text-align: center;
+        vertical-align: middle;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+{% if request.session.role == 'Менеджер' or request.session.role == 'Администратор' %}
+<a href="#">Перейти к заказам</a>
+{% endif %}
+
+<h1>Список товаров</h1>
+
+{% if request.session.role == 'Администратор' %}
+<div class="product-add-btn">
+    <a href="{% url 'product_create' %}">
+        <button type="button">Добавить новый товар</button>
+    </a>
+</div>
+{% endif %}
+
+{% if request.session.role == 'Менеджер' or request.session.role == 'Администратор' %}
+<form class="filters-form" method="get">
+    <input id="search" name="search" type="text" value="{{ search }}" placeholder="Поиск..." oninput="this.form.submit()">
+    <select name="sort" onchange="this.form.submit()">
+        <option value="">Без сортировки</option>
+        <option value="asc" {% if sort == 'asc' %}selected{% endif %}>Количество на складе (по возрастанию)</option>
+        <option value="desc" {% if sort == 'desc' %}selected{% endif %}>Количество на складе (по убыванию)</option>
+    </select>
+    <select name="supplier" onchange="this.form.submit()">
+        <option value="0">Все поставщики</option>
+        {% for s in suppliers %}
+            <option value="{{s.id}}" {% if supplier_id == s.id %}selected{% endif %}>{{s.name}}</option>
+        {% endfor %}
+    </select>
+</form>
+{% endif %}
+
+<div class="container">
+    {% for p in products%}
+    <div class="product-card
+        {% if p.discount > 15 %}hight-discount{% endif %}
+        {% if p.store_amount == 0 %}out-stock{% endif %}
+        {% if request.session.role == 'Администратор' %}editable{% endif %}
+    "
+        {% if request.session.role == 'Администратор' %}
+            onclick="window.location.href='{% url 'product_edit' id=p.id %}'"
+        {% endif %}
+    >
+        <img class="product-img" src="{{ p.img_url }}">
+        <div class="product-info">
+            <div><strong>{{ p.category.name }} | {{ p.name }}</strong></div>
+            <div>Описание товара: {{ p.description }}</div>
+            <div>Производитель: {{ p.producer.name }}</div>
+            <div>Поставщик: {{ p.supplier.name }}</div>
+            <div>Цена:
+                {% if p.discount > 0 %}
+                <span class="old-price">{{p.price}}</span>
+                <span>{{p.final_price}}</span>
+                {% else %}
+                <span>{{p.price}}</span>
+                {% endif %}
+            </div>
+            <div>Единица измерения: {{ p.unit.value }}</div>
+            <div>Количество на складе: {{ p.store_amount }}</div>
+        </div>
+        <div class="product-discount">
+            {% if p.discount > 0 %}
+            <span>Действующая скидка: {{ p.discount }}%</span>
+            {% else %}
+            <span>Без скидки</span>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<script>
+    const search = document.getElementById("search")
+    if (search) {
+        search.focus()
+        search.setSelectionRange(search.value.length, search.value.length)
+    }
+
+    {% if messages %}
+    {% for m in messages %}
+        alert('{{ m }}')
+    {% endfor %}
+    {% endif %}
+</script>
+{% endblock %}
